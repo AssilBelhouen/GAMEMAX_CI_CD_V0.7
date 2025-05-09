@@ -50,8 +50,8 @@ jobs:
             - name: Create nginx configuration
               run: |
                 echo "Creating nginx configuration"
-                if [ "${{ inputs.angular_type }}" == "backOffice" ]; then
-                  echo "BackOffice configuration"
+                if [ "${{ inputs.angular_type }}" == "frontOffice" ]; then
+                  echo "FrontOffice configuration"
                   if [ ! -f "nginx.conf" ]; then
                     cat > nginx.conf <<EOF
                   server {
@@ -64,7 +64,7 @@ jobs:
                       location / {
                           root   /usr/share/nginx/html;
                           index  index.html index.htm;
-                          try_files $uri $uri/ /index.html;
+                          try_files \$uri \$uri/ /index.html;
                       }
                       location ~* \.(jpg|jpeg|png|gif|ico|css|js)$ {
                           expires 1y;
@@ -73,10 +73,10 @@ jobs:
                       location /api {
                           proxy_pass http://localhost:8080; 
                           proxy_http_version 1.1;
-                          proxy_set_header Upgrade $http_upgrade;
+                          proxy_set_header Upgrade \$http_upgrade;
                           proxy_set_header Connection 'upgrade';
-                          proxy_set_header Host $host;
-                          proxy_cache_bypass $http_upgrade;
+                          proxy_set_header Host \$host;
+                          proxy_cache_bypass \$http_upgrade;
                       }
                       gzip on;
                       gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;

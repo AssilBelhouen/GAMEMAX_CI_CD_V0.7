@@ -126,8 +126,8 @@ jobs:
               run: |
                 echo "Creating Dockerfile"
                 ls -la 
-                if [ ! -f "Dockerfile" ]; then
-                  cat > Dockerfile <<EOF
+                if [ ! -f "dockerfile" ]; then
+                  cat > dockerfile <<EOF
                   FROM node:22-alpine as build
                   WORKDIR /app
                   COPY package.json ./ package-lock.json ./

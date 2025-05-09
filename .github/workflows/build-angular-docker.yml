@@ -161,7 +161,7 @@ jobs:
                     fi
             - name: Show Dockerfile Verification
               run: |
-                ls
+                ls -la
                 cat Dockerfile
     
             - name: Set up Docker Buildx

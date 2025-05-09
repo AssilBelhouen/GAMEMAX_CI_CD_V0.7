@@ -80,6 +80,7 @@ jobs:
                     gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
                 }
                 EOF
+                echo "nginx.conf created"
                 else
                   echo "nginx.conf already exists"
                 fi
@@ -181,3 +182,4 @@ jobs:
                 tags: ${{ vars.DOCKERHUB_USERNAME }}/${{ inputs.image_name }}:${{ inputs.image_tag }}
                 cache-from: type=gha
                 cache-to: type=gha,mode=max
+                provenance: false

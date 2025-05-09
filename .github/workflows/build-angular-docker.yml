@@ -57,19 +57,20 @@ jobs:
                 server {
                     listen ${{ inputs.port }};
                     server_name ${{inputs.image_name}};
+                    root /usr/share/nginx/html;
+                    index index.html;
                     location /nginx-health {
                         return 200 "healthy\n";
                         add_header Content-Type text/plain;
                     }
                     location / {
-                        root   /usr/share/nginx/html;
-                        index  index.html index.htm;
                         try_files \$uri \$uri/ /index.html;
                     }
                     location ~* \.(jpg|jpeg|png|gif|ico|css|js)$ {
                         expires 1y;
                         add_header Cache-Control "public, max-age=31536000";
-                    }
+                        access_log off;
+                        }
                     location /api {
                         proxy_pass http://localhost:8080; 
                         proxy_http_version 1.1;
@@ -77,6 +78,10 @@ jobs:
                         proxy_set_header Connection 'upgrade';
                         proxy_set_header Host \$host;
                         proxy_cache_bypass \$http_upgrade;
+                    }
+                    error_page   500 502 503 504  /50x.html;
+                    location = /50x.html {
+                        root   /usr/share/nginx/html;
                     }
                     gzip on;
                     gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;

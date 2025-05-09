@@ -152,10 +152,10 @@ jobs:
                   .github
                   .gitignore
                   nginx.conf
-                  EOF
-                                  else
-                                    echo ".dockerignore already exists"
-                                  fi
+                EOF
+                    else
+                        echo ".dockerignore already exists"
+                    fi
             - name: Show Dockerfile Verification
               run: cat Dockerfile
     

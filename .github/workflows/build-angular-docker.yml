@@ -46,7 +46,7 @@ jobs:
               run: |
                                 if [ ! -f nginx.conf ]; then
                                   if [ "${{ inputs.angular_type }}" = "backOffice" ]; then
-                                    cat > nginx.conf << 'EOF'
+                                    cat > nginx.conf << EOF
                                     server {
                                       listen 80;
                                       server_name backOffice;
@@ -68,7 +68,7 @@ jobs:
                                     }
                                     EOF
                                   else
-                                    cat > nginx.conf << 'EOF'
+                                    cat > nginx.conf << EOF
                                     server {
                                       listen 80;
                                       server_name frontOffice;
@@ -96,7 +96,7 @@ jobs:
             - name: Create Dockerfile
               run: |
                 if [ ! -f Dockerfile ]; then
-                  cat > Dockerfile << 'EOF'
+                  cat > Dockerfile << EOF
                   FROM node:22-alpine as build
                   WORKDIR /app
                   COPY package.json ./ package-lock.json ./

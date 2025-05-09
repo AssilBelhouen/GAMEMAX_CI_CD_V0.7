@@ -200,7 +200,7 @@ jobs:
             - name: Show Dockerfile Verification
               run: |
                 ls -la
-                cat Dockerfile
+                cat dockerfile
     
             - name: Set up Docker Buildx
               uses: docker/setup-buildx-action@v3

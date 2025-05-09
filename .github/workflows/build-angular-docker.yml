@@ -44,7 +44,10 @@ jobs:
                 ls -la ./
             - name: Create nginx configuration
               run: |
-
+                echo "temp"
+                if [ "${{ inputs.angular_type }}" == "frontOffice" ]; then
+                  echo "frontOffice"
+                fi
                   cat > nginx.conf << 'EOF'
                   server {
                       listen 80;

@@ -114,7 +114,7 @@ jobs:
 
             - name: Create dockerignore
               run: |
-                if [ ! -f .dockerignore ]; then
+                if [ ! -f ".dockerignore" ]; then
                   cat > .dockerignore << 'EOF'
                   node_modules
                   npm-debug.log

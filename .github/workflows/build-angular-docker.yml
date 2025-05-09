@@ -45,9 +45,7 @@ jobs:
             - name: Create nginx configuration
               run: |
                 echo "Creating nginx configuration"
-                if [ "${{ inputs.angular_type }}" == "frontOffice" ]; then
-                  echo "frontOffice"
-                fi
+                if [ ! -f "nginx.conf" ]; then
                   cat > nginx.conf << 'EOF'
                   server {
                       listen 80;
@@ -77,7 +75,10 @@ jobs:
                         gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
                   }
                   EOF
+                else
                   echo "nginx.conf already exists"
+                fi
+                
             - name: Create Dockerfile
               run: |
                 echo "Creating Dockerfile"

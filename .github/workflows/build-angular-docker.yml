@@ -1,0 +1,187 @@
+name: Build Angular Docker Image
+on:
+  workflow_call:
+    inputs:
+      image_name:
+        description: 'Name Docker image'
+        required: true
+        type: string
+      image_tag:
+        description: 'Tag Docker image'
+        required: false
+        type: string
+        default: 'latest'
+      jar_file_path:
+        description: 'Path to the JAR file to include in the image'
+        required: true
+        type: string
+      push_image:
+        description: 'Whether to push the image to registry'
+        required: false
+        type: boolean
+        default: false
+      angular_type:
+          description: 'Type of Angular app (frontOffice or backOffice)'
+          required: false
+          type: string
+          default: 'frontOffice'
+    secrets:
+      DOCKER_HUB_PASSWORD:
+        description: 'Docker Hub password'
+        required: true
+
+jobs:
+    build-docker:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+            - name: Copy jar to working directory
+              run: |
+                if [ "${{ inputs.jar_file_path }}" != "." ]; then
+                    cp -r ${{ inputs.jar_file_path }}/* .
+                fi
+                ls -la ./
+            - name: Create nginx configuration
+              run: |
+                if [ ! -f nginx.conf ]; then
+                  if [ "${{ inputs.angular_type }}" = "backOffice" ]; then
+                  cat > nginx.conf << 'EOF'
+                  server {
+                    listen 80;
+                    server_name backOffice;
+                    root /usr/share/nginx/html;
+                    index index.html;
+                    location /nginx-health {
+                      return 200 "healthy\n";
+                      add_header Content-Type text/plain;
+                    }
+                    location / {
+                      try_files $uri $uri/ /index.html;
+                    }
+                    location ~* \.(jpg|jpeg|png|gif|ico|css|js)$ {
+                      expires 1y;
+                      add_header Cache-Control "public, max-age=31536000";
+                    }
+                    gzip on;
+                    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+                  }
+                  EOF
+                  else
+                  cat > nginx.conf << 'EOF'
+                  server {
+                    listen 80;
+                    server_name frontOffice;
+                    root /usr/share/nginx/html;
+                    index index.html;
+                    location /nginx-health {
+                      return 200 "healthy\n";
+                      add_header Content-Type text/plain;
+                    }
+                    location / {
+                      try_files $uri $uri/ /index.html;
+                    }
+                    location ~* \.(jpg|jpeg|png|gif|ico|css|js)$ {
+                      expires 1y;
+                      add_header Cache-Control "public, max-age=31536000";
+                    }
+                    gzip on;
+                    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+                  }
+                  EOF
+                  fi
+                else
+                  echo "nginx.conf already exists"
+                fi
+            - name: Create Dockerfile
+              run: |
+                if [ ! -f Dockerfile ]; then
+                  cat > Dockerfile << 'EOF'
+                  FROM node:22-alpine as build
+                  WORKDIR /app
+                  COPY package.json ./ package-lock.json ./
+                  RUN npm ci
+                  COPY . .
+                  RUN npm run build -- --configuration production
+
+                  FROM nginx:alpine as production
+                  COPY --from=build /app/dist/*/browser /usr/share/nginx/html
+
+                  ARG NGINX_FILE=nginx.conf
+                  COPY ${NGINX_FILE} /etc/nginx/conf.d/default.conf
+
+                  RUN addgroup -g 1001 -S appgroup && \
+                    adduser -u 1001 -S appuser -G appgroup && \
+                    chown -R appuser:appgroup /usr/share/nginx/html && \
+                    chown -R appuser:appgroup /var/cache/nginx && \
+                    chown -R appuser:appgroup /var/log/nginx && \
+                    touch /var/run/nginx.pid && \
+                    chown -R appuser:appgroup /var/run/nginx.pid
+                  USER appuser
+                  ARG PORT=80
+                  EXPOSE ${PORT}
+                  CMD ["nginx", "-g", "daemon off;"]
+                  EOF
+                else
+                  echo "Dockerfile already exists"
+                fi
+
+            - name: Create dockerignore
+              run: |
+                if [ ! -f .dockerignore ]; then
+                  cat > .dockerignore << 'EOF'
+                  node_modules
+                  npm-debug.log
+                  /dist
+                  /tmp
+                  /out-tsc
+                  /bazel-out
+                  /node_modules
+                  npm-debug.log
+                  yarn-error.log
+                  .pnpm-debug.log
+                  .idea/
+                  .project
+                  .classpath
+                  .c9/
+                  *.launch
+                  .settings/
+                  *.sublime-workspace
+                  .vscode/*
+                  !.vscode/settings.json
+                  !.vscode/tasks.json
+                  !.vscode/launch.json
+                  !.vscode/extensions.json
+                  .history/*
+                  docker-compose.yml
+                  /cache
+                  .sass-cache/
+                  /connect.lock
+                  /coverage
+                  /libpeerconnection.log
+                  testem.log
+                  /typings
+                  .angular
+                  .git
+                  .github
+                  .gitignore
+                  nginx.conf
+                  EOF
+                else
+                  echo ".dockerignore already exists"
+                fi
+
+            - name: Show Dockerfile Verification
+              run: cat Dockerfile
+    
+            - name: Build Docker Image
+              run: |
+                docker build -t ${{ inputs.image_name }}:${{ inputs.image_tag }} . --build-arg NGINX_FILE=nginx.conf --build-arg PORT=80
+            - name: Show Docker Image
+              run: |
+                docker images
+            - name: Push Docker Image to Registry
+              if: ${{ inputs.push_image }}
+              run: |
+                echo "${{ secrets.DOCKER_HUB_PASSWORD }}" | docker login --username ${{ github.actor }} --password-stdin
+                docker push ${{ inputs.image_name }}:${{ inputs.image_tag }}

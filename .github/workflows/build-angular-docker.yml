@@ -21,10 +21,10 @@ on:
         type: boolean
         default: false
       angular_type:
-          description: 'Type of Angular app (frontOffice or backOffice)'
+          description: 'Type of Angular app (frontOffice or backoffice)'
           required: false
           type: string
-          default: 'frontOffice'
+          default: 'frontoffice'
       port:
           description: 'Port to expose'
           required: false
@@ -50,7 +50,7 @@ jobs:
             - name: Create nginx configuration
               run: |
                 echo "Creating nginx configuration"
-                if [ "${{ inputs.angular_type }}" == "backOffice" ]; then
+                if [ "${{ inputs.angular_type }}" == "backoffice" ]; then
                   echo "BackOffice configuration"
                   if [ ! -f "nginx.conf" ]; then
                     cat > nginx.conf <<EOF
@@ -86,7 +86,7 @@ jobs:
                     echo "nginx.conf already exists"
                   fi
                 fi
-                if [ "${{ inputs.angular_type }}" == "frontOffice" ]; then
+                if [ "${{ inputs.angular_type }}" == "frontoffice" ]; then
                   echo "frontOffice configuration"
                   if [ ! -f "nginx.conf" ]; then
                     cat > nginx.conf <<EOF

@@ -154,7 +154,6 @@ jobs:
                   .git
                   .github
                   .gitignore
-                  nginx.conf
                 EOF
                     else
                         echo ".dockerignore already exists"

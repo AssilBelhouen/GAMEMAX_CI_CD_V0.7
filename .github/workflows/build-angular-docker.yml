@@ -44,11 +44,13 @@ jobs:
                 ls -la ./
             - name: Create nginx configuration
               run: |
+            - name: Create nginx configuration
+              run: |
                   if [ ! -f nginx.conf ]; then
                     cat > nginx.conf << EOF
                       server {
                         listen 80;
-                        server_name ${{ inputs.angular_type }};
+                        server_name ${{ inputs.image_name }};
                         root /usr/share/nginx/html;
                         index index.html;
                         location /nginx-health {

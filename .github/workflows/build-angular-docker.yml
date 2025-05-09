@@ -46,7 +46,7 @@ jobs:
               run: |
                 echo "Creating nginx configuration"
                 if [ ! -f "nginx.conf" ]; then
-                  cat > nginx.conf << 'EOF'
+                  cat > nginx.conf << EOF
                   server {
                       listen 80;
                       server_name ${{ inputs.image_name}};
@@ -78,12 +78,12 @@ jobs:
                 else
                   echo "nginx.conf already exists"
                 fi
-                
+
             - name: Create Dockerfile
               run: |
                 echo "Creating Dockerfile"
                 if [ ! -f "Dockerfile" ]; then
-                  cat > Dockerfile << 'EOF'
+                  cat > Dockerfile << EOF
                   FROM node:22-alpine as build
                   WORKDIR /app
                   COPY package.json ./ package-lock.json ./

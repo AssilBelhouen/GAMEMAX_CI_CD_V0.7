@@ -45,39 +45,19 @@ jobs:
             - name: Create nginx configuration
               run: |
 
-                if [ ! -f nginx.conf ]; then
-                  cat > nginx.conf << 'EOF'
-                  server {
-                      listen 80;
-                      server_name ${{ inputs.image_name}};
-                      location /nginx-health {
-                          return 200 "healthy\n";
-                          add_header Content-Type text/plain;
-                      }
-                      location / {
-                          root   /usr/share/nginx/html;
-                          index  index.html index.htm;
-                          try_files $uri $uri/ /index.html;
-                      }
-                      location ~* \.(jpg|jpeg|png|gif|ico|css|js)$ {
-                          expires 1y;
-                          add_header Cache-Control "public, max-age=31536000";
-                      }
-                      location /api {
-                          proxy_pass http://localhost:8080; 
-                          proxy_http_version 1.1;
-                          proxy_set_header Upgrade $http_upgrade;
-                          proxy_set_header Connection 'upgrade';
-                          proxy_set_header Host $host;
-                          proxy_cache_bypass $http_upgrade;
-                      }
-                        gzip on;
-                        gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
-                  }
-                  EOF
-                else
-                  echo "nginx.conf already exists"
-                fi
+                      cat > Dockerfile << EOF
+                        FROM maven:3.9.6-eclipse-temurin-17 as build
+                        WORKDIR /app
+                        COPY pom.xml .
+                        COPY src ./src
+                        RUN mvn clean package -DskipTests
+        
+                        FROM eclipse-temurin:17-jre as production
+                        WORKDIR /app
+                        COPY --from=build /app/target/*jar /app/app.jar
+                        EXPOSE 8080
+                        CMD ["java", "-jar", "app.jar"]
+                      EOF
             - name: Create Dockerfile
               run: |
                 if [ ! -f Dockerfile ]; then

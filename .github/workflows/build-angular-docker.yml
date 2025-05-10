@@ -85,7 +85,7 @@ jobs:
                         root   /usr/share/nginx/html;
                     }
                     gzip on;
-                    gziip_start on;
+                    gzip_static on;
                     gzip_vary on;
                     gzip_proxied any;
                     gzip_comp_level 6;

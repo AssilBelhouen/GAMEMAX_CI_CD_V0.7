@@ -56,9 +56,10 @@ jobs:
                     cat > nginx.conf <<EOF
                 server {
                     listen ${{ inputs.port }};
-                    server_name ${{inputs.image_name}};
+                    server_name localhost;
+
                     root /usr/share/nginx/html;
-                    index index.html;
+                    index index.html index.htm;
                     location /nginx-health {
                         return 200 "healthy\n";
                         add_header Content-Type text/plain;
@@ -84,6 +85,10 @@ jobs:
                         root   /usr/share/nginx/html;
                     }
                     gzip on;
+                    gziip_start on;
+                    gzip_vary on;
+                    gzip_proxied any;
+                    gzip_comp_level 6;
                     gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
                 }
                 EOF
@@ -97,7 +102,13 @@ jobs:
                     cat > nginx.conf <<EOF
                 server {
                     listen ${{ inputs.port }};
-                    server_name ${{inputs.image_name}};
+                    server_name localhost;
+                    root /usr/share/nginx/html;
+                    index index.html index.htm;
+                    include mime.types;
+                    default_type application/octet-stream;
+                    charset utf-8;
+
                     location /nginx-health {
                         return 200 "healthy\n";
                         add_header Content-Type text/plain;
@@ -119,7 +130,15 @@ jobs:
                         proxy_set_header Host \$host;
                         proxy_cache_bypass \$http_upgrade;
                     }
+                    error_page   500 502 503 504  /50x.html;
+                    location = /50x.html {
+                        root   /usr/share/nginx/html;
+                    }
                     gzip on;
+                    gziip_start on;
+                    gzip_vary on;
+                    gzip_proxied any;
+                    gzip_comp_level 6;
                     gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
                 }
                 EOF

@@ -37,9 +37,6 @@ on:
       PAT_GITHUB:
         description: 'Personal Access Token for GitHub'
         required: false
-      DOCKERHUB_USERNAME:
-        description: 'Docker Hub username'
-        required: true
 
 jobs:
     build-docker:

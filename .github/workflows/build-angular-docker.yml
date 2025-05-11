@@ -244,3 +244,14 @@ jobs:
                 cache-from: type=gha
                 cache-to: type=gha,mode=max
                 provenance: false
+
+            - name: Checkout CI/CD repository
+              uses: actions/checkout@v4
+              with:
+                repository: AssilBelhouen/GAMEMAX-CI-CD
+                path: gamemax_ci_cd  
+                ref: main 
+            - name: LS
+              run: |
+                  echo "Copying Dockerfile to CI/CD repository"
+                  ls -la

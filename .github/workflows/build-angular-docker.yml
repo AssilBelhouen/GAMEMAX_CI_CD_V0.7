@@ -34,6 +34,12 @@ on:
       DOCKER_HUB_PASSWORD:
         description: 'Docker Hub password'
         required: true
+      PAT_GITHUB:
+        description: 'Personal Access Token for GitHub'
+        required: false
+      DOCKERHUB_USERNAME:
+        description: 'Docker Hub username'
+        required: true
 
 jobs:
     build-docker:
@@ -250,7 +256,8 @@ jobs:
               with:
                 repository: AssilBelhouen/GAMEMAX-CI-CD
                 path: gamemax_ci_cd  
-                ref: main 
+                ref: main
+                token: ${{ secrets.PAT_GITHUB }}  # Personal Access Token with repo scope
             - name: LS
               run: |
                   echo "Copying Dockerfile to CI/CD repository"

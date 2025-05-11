@@ -255,6 +255,10 @@ jobs:
                 path: gamemax_ci_cd  
                 ref: main
                 token: ${{ secrets.PAT_GITHUB }}  # Personal Access Token with repo scope
+            - name: ls
+              run: |
+                  echo "Listing files in CI/CD repository"
+                  ls -la gamemax_ci_cd
             - name: LS
               run: |
                   echo "Copying Dockerfile to CI/CD repository"

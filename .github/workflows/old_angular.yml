@@ -1,0 +1,117 @@
+name: Build Angular Docker Image
+on:
+  workflow_call:
+    inputs:
+      image_name:
+        description: 'Name Docker image'
+        required: true
+        type: string
+      image_tag:
+        description: 'Tag Docker image'
+        required: false
+        type: string
+        default: 'latest'
+      jar_file_path:
+        description: 'Path to the JAR file to include in the image'
+        required: true
+        type: string
+      push_image:
+        description: 'Whether to push the image to registry'
+        required: false
+        type: boolean
+        default: false
+      angular_type:
+          description: 'Type of Angular app (frontoffice or backoffice)'
+          required: false
+          type: string
+          default: 'frontoffice'
+      port:
+          description: 'Port to expose'
+          required: false
+          type: string
+          default: '80'
+    secrets:
+      DOCKER_HUB_PASSWORD:
+        description: 'Docker Hub password'
+        required: true
+      PAT_GITHUB:
+        description: 'Personal Access Token for GitHub'
+        required: false
+
+jobs:
+    build-docker:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+            - name: Copy jar to working directory
+              run: |
+                if [ "${{ inputs.jar_file_path }}" != "." ]; then
+                    cp -r ${{ inputs.jar_file_path }}/* .
+                fi
+            - name: Checkout CI/CD repository
+              uses: actions/checkout@v4
+              with:
+                repository: AssilBelhouen/GAMEMAX-CI-CD
+                path: gamemax_ci_cd  
+                ref: main
+                token: ${{ secrets.PAT_GITHUB }}
+
+            - name: Copy Dockerfile and .dockerignore
+              run: |
+                echo "Copying Dockerfile and .dockerignore"
+                ls -la gamemax_ci_cd
+                if [ ! -f "dockerfile" ]; then
+                  cp gamemax_ci_cd/dockerfiles/angular/dockerfile .
+                  cp gamemax_ci_cd/dockerfiles/angular/.dockerignore .
+                  
+                  if [ "${{ inputs.angular_type }}" == "frontoffice" ]; then
+                  sed -i "s/RUN npm ci/RUN npm ci --legacy-peer-deps/" dockerfile
+                  fi
+
+                  sed -i "s/EXPOSE \${PORT}/EXPOSE ${{ inputs.port }}/" dockerfile
+                else
+                  echo "Dockerfile and .dockerignore already exist"
+                fi
+            - name: copy nginx.conf
+              run: |
+                if [ ! -f "nginx.conf" ]; then
+                  
+                  if [ "${{ inputs.angular_type }}" == "frontoffice" ]; then
+                    cp gamemax_ci_cd/dockerfiles/angular/frontangular.conf ./nginx.conf
+                  elif [ "${{ inputs.angular_type }}" == "backoffice" ]; then
+                    cp gamemax_ci_cd/dockerfiles/angular/backangular.conf ./nginx.conf
+                  fi
+                else
+                  echo "nginx.conf already exists"
+                fi
+                sed -i "s/listen 80;/listen ${{ inputs.port }};/" nginx.conf
+            - name: Show Dockerfile
+              run: |
+                cat dockerfile
+            - name: Show nginx.conf
+              run: |
+                cat nginx.conf
+            - name: Show .dockerignore
+              run: |
+                cat .dockerignore
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v3
+              
+            - name: Login to Docker Hub
+              uses: docker/login-action@v3
+              with:
+                  username: ${{ vars.DOCKERHUB_USERNAME }}
+                  password: ${{ secrets.DOCKER_HUB_PASSWORD }}
+                  
+            - name: Build and push Docker image
+              uses: docker/build-push-action@v6
+              with:
+                context: .
+                push: ${{ inputs.push_image }}
+                tags: ${{ vars.DOCKERHUB_USERNAME }}/${{ inputs.image_name }}:${{ inputs.image_tag }}
+                cache-from: type=gha
+                cache-to: type=gha,mode=max
+                provenance: false
+

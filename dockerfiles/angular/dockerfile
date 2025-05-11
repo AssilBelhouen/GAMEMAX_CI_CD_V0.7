@@ -1,11 +1,12 @@
 FROM node:22-alpine as build
 WORKDIR /app
 COPY package.json ./ package-lock.json ./
-RUN npm ci
+ARG NODE_OPTION=""
+RUN npm ci ${NODE_OPTION}
 COPY . .
 RUN npm run build -- --configuration production
 
-FROM nginx:alpine as production
+FROM nginx:alpine-slim as production
 
 COPY --from=build /app/dist/*/browser /usr/share/nginx/html
 

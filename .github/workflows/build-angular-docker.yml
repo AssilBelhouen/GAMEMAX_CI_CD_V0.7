@@ -50,6 +50,7 @@ jobs:
             - name: Create nginx configuration
               run: |
                 echo "Creating nginx configuration"
+                ls -la
                 if [ "${{ inputs.angular_type }}" == "backoffice" ]; then
                   echo "BackOffice configuration"
                   if [ ! -f "nginx.conf" ]; then

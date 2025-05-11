@@ -44,10 +44,21 @@ jobs:
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
-            - name: Copy jar to working directory
+            - name: Copy angula to working directory
               run: |
                 if [ "${{ inputs.jar_file_path }}" != "." ]; then
                     cp -r ${{ inputs.jar_file_path }}/* .
+                fi
+            - name: search for enviroment variable
+              run: |
+                env_file=$(find . -type f -exec grep -l "export const environment = {" {} \;)
+                if [ -n "$env_file" ]; then
+                  echo "Found environment file: $env_file"
+                  sed -i "s|apiHost: '.*'|apiHost: '/api'|" $env_file
+                  echo "Updated environment file content:"
+                  cat $env_file
+                else
+                  echo "No environment file found"
                 fi
             - name: Checkout CI/CD repository
               uses: actions/checkout@v4

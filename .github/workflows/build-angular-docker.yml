@@ -56,6 +56,8 @@ jobs:
                   echo "Found environment file: $env_file"
                   sed -i "s|apiHost: '.*'|apiHost: '/api'|" $env_file
                   sed -i "s|\${this.apiHost}:\${this.apiPort}|\${this.apiHost}|g" $env_file
+                  sed -i "s|return \`\${this.apiHost}\`|return \`\`|" $env_file
+                  sed -i "s|return \`\${this.apiHost}/api\`|return \`\${this.apiHost}\`|" $env_file
                   echo "Updated environment file content:"
                   cat $env_file
                 else

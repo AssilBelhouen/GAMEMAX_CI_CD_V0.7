@@ -25,36 +25,37 @@ on:
         description: 'Docker Hub password'
         required: true
 
-jobs:
+jobs: #TODO: make this adapted to container
           build-docker:
             runs-on: ubuntu-latest
             steps:
               - name: Checkout code
                 uses: actions/checkout@v4
-        
               - name: Copy jar to working directory
                 run: |
-                      cp -r ${{ inputs.jar_file_path }}/* .
+                      if [ "${{ inputs.jar_file_path }}" != "." ]; then
+                          cp -r ${{ inputs.jar_file_path }}/* .
+                      fi
                       ls -la ./
-        
-              - name: Create Dockerfile
+
+              - name: Checkout CI/CD repository
+                uses: actions/checkout@v4
+                with:
+                  repository: AssilBelhouen/GAMEMAX-CI-CD
+                  path: gamemax_ci_cd  
+                  ref: main
+                  token: ${{ secrets.PAT_GITHUB }}
+              - name: Copy Dockerfile to working directory
                 run: |
-                      cat > Dockerfile << EOF
-                        FROM maven:3.9.6-eclipse-temurin-17 as build
-                        WORKDIR /app
-                        COPY pom.xml .
-                        RUN mvn dependency:go-offline
-                        COPY src ./src
-                        RUN mvn clean package -DskipTests
-        
-                        FROM eclipse-temurin:17-jre as production
-                        WORKDIR /app
-                        COPY --from=build /app/target/*jar /app/app.jar
-                        EXPOSE 8080
-                        CMD ["java", "-jar", "app.jar"]
-                      EOF
+                        if [ -f "dockerfile" ]; then
+                          cp gamemax_ci_cd/dockerfiles/docker/dockerfile .
+                          cp gamemax_ci_cd/dockerfiles/docker/.dockerignore .
+                        else
+                          echo "Error: Dockerfile not found"
+                        exit 1
+                        fi
               - name: Show Dockerfile Verification
-                run: cat Dockerfile
+                run: cat dockerfile
               - name: Set up Docker Buildx
                 uses: docker/setup-buildx-action@v3
                 

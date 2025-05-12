@@ -1,22 +1,24 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: angular-app
+  name: frontoffice
+  namespace: gamemax
   labels:
-    app: angular-app
+    app: frontoffice
 spec:
-  replicas: 3
+  replicas: 2
   selector:
     matchLabels:
-      app: angular-app
+      app: frontoffice
   template:
     metadata:
       labels:
-        app: angular-app
+        app: frontoffice
     spec:
       containers:
-      - name: angular-app
-        image: your-registry/angular-app:latest
+      - name: frontoffice
+        image: assilbelhouene/frontoffice:latest
+        imagePullPolicy: Always
         ports:
         - containerPort: 80
         resources:

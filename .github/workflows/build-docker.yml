@@ -64,6 +64,12 @@ jobs: #TODO: make this adapted to container
                 uses: ./gamemax_ci_cd/.github/actions/setup-config-server
                 with:
                   eureka_server_url: ${{ inputs.EUREKA_SERVER }}
+              
+              - name: make game-service ready to be deaployed
+                if: ${{ inputs.image_name == 'game-service' }}
+                uses: ./gamemax_ci_cd/.github/actions/setup-game-service
+                with:
+                  eureka_server_url: ${{ inputs.EUREKA_SERVER }}
               - name: Copy Dockerfile and .gitignore to working directory
                 run: |
                         if [ ! -f "dockerfile" ]; then

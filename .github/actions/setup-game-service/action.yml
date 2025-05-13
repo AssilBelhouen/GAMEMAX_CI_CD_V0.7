@@ -1,0 +1,30 @@
+name: "prepare game-service to be deployed in K8S"
+description: "Tweaks config files for Kubernetes deployment"
+inputs:
+  eureka_server_url:
+    description: "Eureka server URL"
+    required: false
+    default: "http://localhost:8761/eureka"
+
+runs:
+  using: "composite"
+  steps:
+    - name: get content
+      shell: bash
+      run: |
+        ls -la
+    - name: configuring game-service
+      shell: bash
+      run: |
+        if [ -f "src/main/resources/application.yml" ]; then
+            sed -i '1d' $1 src/main/resources/application.yml
+            sed -i 's|defaultZone: http://\${eureka_server}:8761/eureka/|defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/|g'\
+                src/main/resources/application.yml
+          cat src/main/resources/application.yml
+        else
+          echo "Error: api-gateway.yml not found at expected location"
+          exit 1
+        fi
+      env:
+        EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
+        

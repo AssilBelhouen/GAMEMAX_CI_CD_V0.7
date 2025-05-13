@@ -6,7 +6,7 @@ metadata:
   labels:
     app: api-gateway
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: api-gateway
@@ -27,6 +27,9 @@ spec:
           requests:
             cpu: "200m"
             memory: "256Mi"
+        env:
+          - name: EUREKA_SERVER_SERVICE
+            value: "eureka-service"
 
 ---
 apiVersion: v1
@@ -41,6 +44,6 @@ spec:
   selector:
     app: api-gateway
   ports:
-    - port: 80
+    - port: 8080
       targetPort: 8080
       nodePort: 30000

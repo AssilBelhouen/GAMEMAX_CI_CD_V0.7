@@ -32,12 +32,13 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: eureka-server
+  name: eureka-service
   namespace: gamemax
 spec:
   selector:
     app: eureka-server
   ports:
-    - port: 8761
-      targetPort: 8761
-  type: ClusterIP
+  - port: 8761
+    targetPort: 8761
+    nodePort: 30761
+  type: NodePort

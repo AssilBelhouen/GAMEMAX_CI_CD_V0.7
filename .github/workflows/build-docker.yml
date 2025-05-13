@@ -39,7 +39,7 @@ jobs: #TODO: make this adapted to container
               - name: Copy jar to working directory
                 run: |
                       if [ "${{ inputs.jar_file_path }}" != "." ]; then
-                          cp -r ${{ inputs.jar_file_path }}/* .
+                          cp -r ${{ inputs.jar_file_path }}/ .
                       fi
                       ls -la ./
 

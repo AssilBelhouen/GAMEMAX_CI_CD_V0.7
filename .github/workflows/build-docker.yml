@@ -47,8 +47,8 @@ jobs: #TODO: make this adapted to container
                 if: ${{ inputs.image_name == 'api-gateway' }}
                 run: |
                  sed -i '1d' src/main/resources/application.yml
-                 sed -i 's|defaultZone: http://\${eureka_server}:8761/eureka/|defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/|g' src/main/resources/application.yml
-                 echo "\nmanagement:" >> src/main/resources/application.yml
+                 sed -i 's|defaultZone: http://\${eureka_server}:8761/eureka/|defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n|g' src/main/resources/application.yml
+                 echo "management:" >> src/main/resources/application.yml
                  echo "  endpoints:" >> src/main/resources/application.yml
                  echo "    web:" >> src/main/resources/application.yml
                  echo "      exposure:" >> src/main/resources/application.yml

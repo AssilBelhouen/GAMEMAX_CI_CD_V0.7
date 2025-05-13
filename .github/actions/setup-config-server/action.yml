@@ -66,6 +66,10 @@ runs:
               -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
               'src/main/resources/configs/community-service.yml'
           cat src/main/resources/configs/community-service.yml
+        else
+          echo "Error: community-service.yml not found at expected location"
+          exit 1
+        fi
       env:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     - name: configuring game-service # TODO: not 100% 

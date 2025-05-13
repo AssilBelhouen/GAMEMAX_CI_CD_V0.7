@@ -5,12 +5,8 @@ inputs:
   eureka_server_url:
     description: "Eureka server URL"
     required: false
-    type: string
     default: "http://localhost:8761/eureka"
-  jar_file_path:
-    description: "Path to the JAR file to include in the image"
-    required: false
-    type: string
+
 runs:
   using: "composite"
   steps:
@@ -41,6 +37,7 @@ runs:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     
     - name: configuring api-gateway
+      shell: bash
       run: |
         if [ -f "src/main/resources/configs/api-gateway.yml" ]; then
           sed -i \
@@ -57,6 +54,7 @@ runs:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
 
     - name: configuring community-service
+      shell: bash
       run: |
         if [ -f "src/main/resources/configs/community-service.yml""]; then
           sed -i \
@@ -69,6 +67,7 @@ runs:
       env:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     - name: configuring game-service # TODO: not 100% 
+      shell: bash
       run: |
         if [ -f "src/main/resources/configs/game-service.yml" ]; then
           sed -i \
@@ -85,6 +84,7 @@ runs:
       env:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     - name: configuring games-service
+      shell: bash
       run: |
         if [ -f "src/main/resources/configs/games-service.yml" ]; then
           sed -i \
@@ -101,6 +101,7 @@ runs:
       env:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     - name: configuring marketplace-service*
+      shell: bash
       run: |
         if [ -f "src/main/resources/configs/marketplace-service.yml" ]; then
           sed -i \
@@ -117,6 +118,7 @@ runs:
       env:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     - name: configuring packs-service
+      shell: bash
       run: |
         if [ -f "src/main/resources/configs/packs-service.yml" ]; then
           sed -i \
@@ -133,6 +135,7 @@ runs:
       env:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     - name: configuring rec-service
+      shell: bash
       run: |
         if [ -f "src/main/resources/configs/rec-service.yml" ]; then
           sed -i \
@@ -149,6 +152,7 @@ runs:
       env:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     - name: configuring user-service
+      shell: bash
       run: |
         if [ -f "src/main/resources/configs/user-service.yml" ]; then
           sed -i \

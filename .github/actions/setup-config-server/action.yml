@@ -57,7 +57,7 @@ runs:
     - name: configuring community-service
       shell: bash
       run: |
-        if [ -f "src/main/resources/configs/community-service.yml"]; then
+        if [ -f "src/main/resources/configs/community-service.yml" ]; then
           sed -i \
               -e '/^public_ip:/d' \
               -e '/^database:/,/^[^ ]/{s/host: .*/host: community-mysql-service/}' \

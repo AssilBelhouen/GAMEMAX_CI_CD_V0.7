@@ -12,8 +12,6 @@ inputs:
     required: false
     type: string
 runs:
-env:
-  
   using: "composite"
   steps:
     - name: get content

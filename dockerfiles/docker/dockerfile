@@ -8,6 +8,7 @@
     FROM eclipse-temurin:17-jre as production
     WORKDIR /app
     COPY --from=build /app/target/*jar /app/app.jar
-    VOLUME ["/app/data"]
+    VOLUME ["/app/uploads"] 
+    # OPTIONAL since k8s mounts the volume
     EXPOSE 8080
     CMD ["java", "-jar", "app.jar"]

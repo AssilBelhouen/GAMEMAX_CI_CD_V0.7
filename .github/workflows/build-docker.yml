@@ -20,6 +20,11 @@ on:
         required: false
         type: boolean
         default: false
+      EUREKA_SERVER:
+        description: 'Eureka server URL'
+        required: false
+        type: string
+        default: 'http://localhost:8761/eureka'
     secrets:
       DOCKER_HUB_PASSWORD:
         description: 'Docker Hub password'
@@ -38,6 +43,20 @@ jobs: #TODO: make this adapted to container
                       fi
                       ls -la ./
 
+              - name: make config-server ready to be deaployed
+                if: ${{ inputs.image_name == 'config-server' }}
+                uses: ./.github/actions/setup-config-server
+                with:
+                  eureka_server_url: ${{ inputs.EUREKA_SERVER }}
+                  jar_file_path: ${{ inputs.jar_file_path }}
+
+              - name: make api-gateway ready to be deaployed
+                if: ${{ inputs.image_name == 'api-gateway' }}
+                run: |
+                 sed -i '1d' src/main/resources/application.yml
+                 sed -i 's|defaultZone: http://\${eureka_server}:8761/eureka/|defaultZone: http://eureka-server:8761/eureka/|g' src/main/resources/application.yml
+                env:
+                  EUREKA_SERVER_SERVICE: ${{ inputs.EUREKA_SERVER }}
               - name: Checkout CI/CD repository
                 uses: actions/checkout@v4
                 with:
@@ -45,7 +64,7 @@ jobs: #TODO: make this adapted to container
                   path: gamemax_ci_cd  
                   ref: main
                   token: ${{ secrets.PAT_GITHUB }}
-              - name: Copy Dockerfile to working directory
+              - name: Copy Dockerfile and .gitignore to working directory
                 run: |
                         if [ -f "dockerfile" ]; then
                           cp gamemax_ci_cd/dockerfiles/docker/dockerfile .

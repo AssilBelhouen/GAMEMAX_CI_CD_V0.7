@@ -8,6 +8,7 @@ release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
+.mvn/
 
 # IDE files
 .idea/
@@ -25,10 +26,13 @@ buildNumber.properties
 .DS_Store
 Thumbs.db
 
+mvnw
+mvnw.cmd
+
 # Git
 .git/
 .gitignore
-
+.gitattributes
 # Docker
 Dockerfile*
 docker-compose*

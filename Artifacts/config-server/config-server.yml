@@ -20,7 +20,7 @@ spec:
           image: assilbelhouene/config-server:latest
           imagePullPolicy: Always
           ports:
-          - containerPort: 88888
+          - containerPort: 8888
           resources:
             limits:
               cpu: "500m"

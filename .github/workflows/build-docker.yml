@@ -45,7 +45,7 @@ jobs: #TODO: make this adapted to container
 
               - name: make config-server ready to be deaployed
                 if: ${{ inputs.image_name == 'config-server' }}
-                uses: ./.github/actions/setup-config-server
+                uses: ./gamemax_ci_cd/.github/actions/setup-config-server
                 with:
                   eureka_server_url: ${{ inputs.EUREKA_SERVER }}
                   jar_file_path: ${{ inputs.jar_file_path }}

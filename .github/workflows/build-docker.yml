@@ -42,7 +42,7 @@ jobs: #TODO: make this adapted to container
                           cp -r ${{ inputs.jar_file_path }}/* .
                       fi
                       ls -la ./
-
+ 
               - name: make api-gateway ready to be deployed
                 if: ${{ inputs.image_name == 'api-gateway' }}
                 run: |

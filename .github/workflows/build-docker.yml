@@ -43,13 +43,6 @@ jobs: #TODO: make this adapted to container
                       fi
                       ls -la ./
 
-              - name: make config-server ready to be deaployed
-                if: ${{ inputs.image_name == 'config-server' }}
-                uses: ./gamemax_ci_cd/.github/actions/setup-config-server
-                with:
-                  eureka_server_url: ${{ inputs.EUREKA_SERVER }}
-                  jar_file_path: ${{ inputs.jar_file_path }}
-
               - name: make api-gateway ready to be deployed
                 if: ${{ inputs.image_name == 'api-gateway' }}
                 run: |
@@ -66,6 +59,11 @@ jobs: #TODO: make this adapted to container
                   path: gamemax_ci_cd  
                   ref: main
                   token: ${{ secrets.PAT_GITHUB }}
+              - name: make config-server ready to be deaployed
+                if: ${{ inputs.image_name == 'config-server' }}
+                uses: ./gamemax_ci_cd/.github/actions/setup-config-server
+                with:
+                  eureka_server_url: ${{ inputs.EUREKA_SERVER }}
               - name: Copy Dockerfile and .gitignore to working directory
                 run: |
                         if [ ! -f "dockerfile" ]; then

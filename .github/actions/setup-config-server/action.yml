@@ -45,6 +45,7 @@ runs:
             -e '/^angular_server:/,+2d' \
             -e 's#allowedOrigins: "http://${angular_server.hostname}:${angular_server.port}"#allowedOrigins: "*"#' \
             -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
+            -e '$a\logging:\n  level:\n    org.springframework.cloud.gateway: TRACE' \
               src/main/resources/configs/api-gateway.yml
           cat src/main/resources/configs/api-gateway.yml
         else

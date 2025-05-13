@@ -26,7 +26,7 @@ runs:
               -e '/hostname:/d' \
               -e '/instance-id:/d' \
               -e 's|instance:|instance:\n    prefer-ip-address: true|' \
-              /src/main/resources/application.yml
+              src/main/resources/application.yml
           echo "Updated Eureka server URL in application.yml"
           cat src/main/resources/application.yml
         else
@@ -46,6 +46,7 @@ runs:
             -e 's#allowedOrigins: "http://${angular_server.hostname}:${angular_server.port}"#allowedOrigins: "*"#' \
             -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
               src/main/resources/configs/api-gateway.yml
+          cat src/main/resources/configs/api-gateway.yml
         else
           echo "Error: api-gateway.yml not found at expected location"
           exit 1
@@ -64,6 +65,7 @@ runs:
               -e '/datasource:/,/password:/{s/password:.*/password: ${DB_PASSWORD}/}' \
               -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
               'src/main/resources/configs/community-service.yml'
+          cat src/main/resources/configs/community-service.yml
       env:
         EUREKA_SERVER_SERVICE: ${{ inputs.eureka_server_url }}
     - name: configuring game-service # TODO: not 100% 
@@ -77,6 +79,7 @@ runs:
               -e '/datasource:/,/password:/{s/password:.*/password: ${DB_PASSWORD}/}' \
               -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
               'src/main/resources/configs/game-service.yml'
+          cat src/main/resources/configs/game-service.yml
         else
           echo "Error: game-service.yml not found at expected location"
           exit 1
@@ -94,6 +97,7 @@ runs:
               -e '/datasource:/,/password:/{s/password:.*/password: ${DB_PASSWORD}/}' \
               -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
               'src/main/resources/configs/games-service.yml'
+          cat src/main/resources/configs/games-service.yml
         else
           echo "Error: games-service.yml not found at expected location"
           exit 1
@@ -111,6 +115,7 @@ runs:
               -e '/datasource:/,/password:/{s/password:.*/password: ${DB_PASSWORD}/}' \
               -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
               'src/main/resources/configs/marketplace-service.yml'
+          cat src/main/resources/configs/marketplace-service.yml
         else
           echo "Error: marketplace-service.yml not found at expected location"
           exit 1
@@ -128,6 +133,7 @@ runs:
               -e '/datasource:/,/password:/{s/password:.*/password: ${DB_PASSWORD}/}' \
               -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
               'src/main/resources/configs/packs-service.yml'
+          cat src/main/resources/configs/packs-service.yml
         else
           echo "Error: packs-service.yml not found at expected location"
           exit 1
@@ -145,6 +151,7 @@ runs:
               -e '/datasource:/,/password:/{s/password:.*/password: ${DB_PASSWORD}/}' \
               -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
               'src/main/resources/configs/rec-service.yml'
+          cat src/main/resources/configs/rec-service.yml
         else
           echo "Error: rec-service.yml not found at expected location"
           exit 1
@@ -167,6 +174,7 @@ runs:
                 -e '/ai:/,/url:/{s/key: .*/key: ${AI_API_KEY}/}' \
                 -e '/^eureka:/,$ c\eureka:\n  client:\n    register-with-eureka: true\n    fetch-registry: true\n    service-url:\n      defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/\n  instance:\n    prefer-ip-address: true' \
                   'src/main/resources/configs/user-service.yml'
+          cat src/main/resources/configs/user-service.yml
         else
           echo "Error: user-service.yml not found at expected location"
           exit 1

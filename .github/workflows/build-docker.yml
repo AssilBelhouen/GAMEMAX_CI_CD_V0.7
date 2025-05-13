@@ -56,6 +56,7 @@ jobs: #TODO: make this adapted to container
                  sed -i '1d' src/main/resources/application.yml
                  sed -i 's|defaultZone: http://\${eureka_server}:8761/eureka/|defaultZone: http://${EUREKA_SERVER_SERVICE}:8761/eureka/|g' src/main/resources/application.yml
                  ls -la
+                 cat src/main/resources/application.yml
                 env:
                   EUREKA_SERVER_SERVICE: ${{ inputs.EUREKA_SERVER }}
               - name: Checkout CI/CD repository
@@ -67,7 +68,7 @@ jobs: #TODO: make this adapted to container
                   token: ${{ secrets.PAT_GITHUB }}
               - name: Copy Dockerfile and .gitignore to working directory
                 run: |
-                        if [ -f "dockerfile" ]; then
+                        if [ ! -f "dockerfile" ]; then
                           cp gamemax_ci_cd/dockerfiles/docker/dockerfile .
                           cp gamemax_ci_cd/dockerfiles/docker/.dockerignore .
                         else

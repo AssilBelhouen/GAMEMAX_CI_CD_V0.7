@@ -6,7 +6,7 @@ metadata:
   labels:
     app: backoffice
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: backoffice
@@ -30,13 +30,13 @@ spec:
             memory: "128Mi"
         readinessProbe:
           httpGet:
-            path: /
+            path: /nginx-health
             port: 80
           initialDelaySeconds: 10
           periodSeconds: 5
         livenessProbe:
           httpGet:
-            path: /
+            path: /nginx-health
             port: 80
           initialDelaySeconds: 15
           periodSeconds: 15

@@ -22,6 +22,7 @@ spec:
       containers:
       - name: game-service
         image: assilbelhouene/game-service:latest
+        imagePullPolicy: Always
         ports:
         - containerPort: 8098
         resources:
